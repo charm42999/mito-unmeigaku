@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>美灯運命学｜日の位相法カレンダー v15</title>
+<style>
+:root{--ink:#34332f;--muted:#77736b;--line:#e8e1d5;--paper:#fbfaf7;--gold:#a7864d;--green:#e6f1e8;--red:#f8e7e4;--amber:#f7efdc;--blue:#e9eff7}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;line-height:1.55}.wrap{max-width:850px;margin:auto;padding:18px 13px 50px}header{text-align:center;padding:18px 8px 12px}h1{font-size:1.45rem;letter-spacing:.08em;margin:0;color:#66563d}header p{font-size:.85rem;color:var(--muted);margin:5px 0}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 10px #55401a08}h2{font-size:1.05rem;margin:0 0 10px;color:#6c593b}.hint{font-size:.82rem;color:var(--muted)}iframe{width:100%;height:1050px;border:1px solid var(--line);border-radius:10px;background:white}button,select,input{font:inherit;border:1px solid #d8cfbf;border-radius:9px;padding:9px;background:white;color:var(--ink)}button{background:#796442;color:#fff;border:0;font-weight:600;cursor:pointer}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.controls label{font-size:.85rem;color:var(--muted)}.day{border-top:1px solid var(--line);padding:12px 0}.dayhead{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:650}.pillrow{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.tag{display:inline-block;padding:3px 8px;border-radius:99px;font-size:.76rem;background:#eee;color:#514b41}.good{background:var(--green)}.bad{background:var(--red)}.caution{background:var(--amber)}.neutral{background:var(--blue)}.source{font-size:.78rem;color:var(--muted);margin-top:10px}.empty{padding:18px;text-align:center;color:var(--muted)}.monthTitle{font-weight:700;margin:14px 0 4px;color:#77613d}.error{color:#9d4138;background:#fff1ef;padding:10px;border-radius:8px;font-size:.85rem}.column{font-size:.82rem;color:var(--muted);margin-top:5px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.small{font-size:.78rem;color:var(--muted)}
+</style></head><body><main class="wrap"><header><h1>美灯運命学</h1><p>日の位相法・吉日スクロールカレンダー</p><p>v13の命式計算をそのまま利用し、日々の位相法を一覧で確認します。</p></header>
+<section class="panel"><h2>① いつもの命式を入力</h2><p class="hint">下のv13で生年月日を入力し、「命式を算出する」を押してください。算出後、このページに戻って「命式を読み込む」を押します。</p><iframe id="v13frame" src="https://charm42999.github.io/mito-unmeigaku/mito_unmeigaku_inzan_pillars_v13.html" title="美灯運命学 v13"></iframe><div class="controls" style="margin-top:10px"><button id="readBtn">命式を読み込む</button><span id="natalStatus" class="small">命式はまだ読み込まれていません。</span></div><div id="readError"></div></section>
+<section class="panel"><h2>② 日の位相法カレンダー</h2><p class="hint">命式を読み込むと、日柱・月柱・年柱それぞれとの関係を表示します。</p><div class="controls"><label>開始日 <input type="date" id="startDate"></label><label>表示期間 <select id="days"><option value="30">30日</option><option value="90">90日</option><option value="180">180日</option><option value="365" selected>365日</option></select></label><button id="showBtn">一覧を表示</button></div><div class="small" id="summary" style="margin-top:9px"></div><div id="calendar"><div class="empty">先に命式を読み込んでください。</div></div></section>
+<section class="panel"><h2>判定について</h2><p class="hint">地支の組み合わせを中心に、支合・半会・方三位・対冲・刑・害・破を表示します。刑は生貴刑・旺気刑・庫気刑・自刑に分けます。律音・納音・天剋地冲・大半会・比和は干支全体も照合します。</p><p class="source">※日運天中殺は日柱の旬から算出します。この追加版はv13の公開ページを読み込む構成です。v13とv15のHTMLは同じGitHub Pagesフォルダに置いてください。位相法の流派差・教材上の細かな定義は、公開前に高尾学館の教材と照合してください。日取りは複数の条件を見比べるための参考情報です。</p></section>
+</main><script>
+const stems=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const branches=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const kanshi=Array.from({length:60},(_,i)=>({stem:stems[i%10],branch:branches[i%12],index:i}));
+// 2000-01-07を甲子日として六十干支を巡回
+const anchor=Date.UTC(2000,0,7);
+function dayKanshi(date){const d=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate());const n=Math.round((d-anchor)/86400000);return kanshi[((n%60)+60)%60]}
+function pair(a,b){return a!==b&&a!==undefined&&b!==undefined}
+const trines=[['申','子','辰'],['亥','卯','未'],['寅','午','戌'],['巳','酉','丑']];
+const directional=[['寅','卯','辰'],['巳','午','未'],['申','酉','戌'],['亥','子','丑']];
+const clashes=[['子','午'],['丑','未'],['寅','申'],['卯','酉'],['辰','戌'],['巳','亥']];
+const harms=[['子','未'],['丑','午'],['寅','巳'],['卯','辰'],['申','亥'],['酉','戌']];
+const breaks=[['子','酉'],['午','卯'],['巳','申'],['寅','亥'],['辰','丑'],['戌','未']];
+const punish={生貴刑:['寅','巳','申'],旺気刑:['子','卯'],庫気刑:['丑','戌','未'],自刑:['辰','午','酉','亥']};
+function hasPair(list,a,b){return list.some(g=>g.includes(a)&&g.includes(b))}
+function branchRelations(a,b){if(!a||!b)return[];let out=[];if(a===b){if(punish.自刑.includes(a))out.push('自刑');return out}
+ if(hasPair([['子','丑'],['寅','亥'],['卯','戌'],['辰','酉'],['巳','申'],['午','未']],a,b))out.push('支合');
+ if(hasPair(clashes,a,b))out.push('対冲');
+ if(hasPair(harms,a,b))out.push('害');
+ if(hasPair(breaks,a,b))out.push('破');
+ for(const [name,g] of Object.entries(punish)){if(name==='自刑')continue;if(g.includes(a)&&g.includes(b))out.push(name)}
+ for(const g of trines){if(g.includes(a)&&g.includes(b))out.push('半会');}
+ for(const g of directional){if(g.includes(a)&&g.includes(b))out.push('方三位');}
+ return [...new Set(out)]}
+function stemCombine(a,b){const pairs=[['甲','己'],['乙','庚'],['丙','辛'],['丁','壬'],['戊','癸']];return pairs.some(p=>p.includes(a)&&p.includes(b))}
+function stemClash(a,b){const pairs=[['甲','庚'],['乙','辛'],['丙','壬'],['丁','癸']];return pairs.some(p=>p.includes(a)&&p.includes(b))}
+function fullRelations(day,natal){let r=branchRelations(day.branch,natal.branch);if(day.index===natal.index)r.push('律音');else if(day.stem===natal.stem&&day.branch===natal.branch)r.push('律音');else if(day.stem===natal.stem&&day.branch!==natal.branch)r.push('準律音');else if(stemCombine(day.stem,natal.stem)&&hasPair(trines,day.branch,natal.branch))r.push('大半会');if(stemClash(day.stem,natal.stem)&&hasPair(clashes,day.branch,natal.branch))r.push('天剋地冲');if(day.stem===natal.stem&&day.branch!==natal.branch&&hasPair(clashes,day.branch,natal.branch))r.push('納音');return [...new Set(r)]}
+function readNatal(){const frame=document.getElementById('v13frame');let doc;try{doc=frame.contentDocument||frame.contentWindow.document}catch(e){throw new Error('v13ページを読み込めません。同じGitHub Pages内のv13を開いてから再度お試しください。')}
+ const tables=[...doc.querySelectorAll('table')];let found=null;
+ for(const t of tables){const txt=t.innerText||'';if(txt.includes('地支')&&txt.includes('日')&&txt.includes('月')&&txt.includes('年')){found=t;break}}
+ if(found){const rows=[...found.rows];const row=rows.find(r=>(r.cells[0]?.innerText||'').trim().includes('地支'));const stemRow=rows.find(r=>(r.cells[0]?.innerText||'').trim().includes('天干'));if(row&&stemRow){const bv=[...row.cells].slice(1).map(c=>c.innerText.trim());const sv=[...stemRow.cells].slice(1).map(c=>c.innerText.trim());if(bv.length>=3&&sv.length>=3&&bv.slice(0,3).every(v=>branches.includes(v))&&sv.slice(0,3).every(v=>stems.includes(v)))return {day:{branch:bv[0],stem:sv[0]},month:{branch:bv[1],stem:sv[1]},year:{branch:bv[2],stem:sv[2]}}}}
+ // 表組みが変更された場合の保険：ページ内テキストから「地支」行を探す
+ const text=doc.body.innerText;const m=text.match(/地支\s*[|｜]?\s*([子丑寅卯辰巳午未申酉戌亥])\s*[|｜]?\s*([子丑寅卯辰巳午未申酉戌亥])\s*[|｜]?\s*([子丑寅卯辰巳午未申酉戌亥])/);const sm=text.match(/天干\s*[|｜]?\s*([甲乙丙丁戊己庚辛壬癸])\s*[|｜]?\s*([甲乙丙丁戊己庚辛壬癸])\s*[|｜]?\s*([甲乙丙丁戊己庚辛壬癸])/);if(m&&sm)return {day:{branch:m[1],stem:sm[1]},month:{branch:m[2],stem:sm[2]},year:{branch:m[3],stem:sm[3]}};
+ throw new Error('v13の命式表から日柱・月柱・年柱の地支を取得できませんでした。v13で命式を算出した後、もう一度お試しください。')}
+let natal=null;
+function read(){const e=document.getElementById('readError');e.innerHTML='';try{const n=readNatal();natal=n;document.getElementById('natalStatus').textContent=`読み込み済み：日柱 ${n.day.stem}${n.day.branch}／月柱 ${n.month.stem}${n.month.branch}／年柱 ${n.year.stem}${n.year.branch}`;render()}catch(err){e.innerHTML='<div class="error">'+err.message+'</div>'}}
+function tagClass(s){if(['支合','半会','大半会','方三位','律音','準律音'].includes(s))return'good';if(['対冲','天剋地冲','納音'].includes(s))return'bad';if(s.includes('刑')||s==='害'||s==='破')return'caution';return'neutral'}
+function relationTags(day,natalPillar){const k=dayKanshi(day);let r=branchRelations(k.branch,natalPillar.branch);if(k.stem===natalPillar.stem&&k.branch===natalPillar.branch)r.push('律音');if(k.stem===natalPillar.stem&&hasPair(clashes,k.branch,natalPillar.branch))r.push('納音');if(stemClash(k.stem,natalPillar.stem)&&hasPair(clashes,k.branch,natalPillar.branch))r.push('天剋地冲');if(k.stem===natalPillar.stem&&hasPair(trines,k.branch,natalPillar.branch))r.push('大半会');if(k.branch===natalPillar.branch)r.push('比和');return [...new Set(r)]}
+function natalTenchusatsuBranches(){const p=natal.day;const idx=kanshi.findIndex(x=>x.stem===p.stem&&x.branch===p.branch);if(idx<0)return[];const旬Start=Math.floor(idx/10)*10;const present=new Set(kanshi.slice(旬Start,旬Start+10).map(x=>x.branch));return branches.filter(b=>!present.has(b))}
+function render(){const box=document.getElementById('calendar');if(!natal){box.innerHTML='<div class="empty">先に命式を読み込んでください。</div>';return}
+ const start=new Date(document.getElementById('startDate').value+'T00:00:00');const count=Number(document.getElementById('days').value);if(isNaN(start.getTime()))return;let html='';let months={};
+ for(let i=0;i<count;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=dayKanshi(d);const dateKey=`${d.getFullYear()}年${d.getMonth()+1}月`;if(!months[dateKey])months[dateKey]=[];
+ const pillars=[['日柱',natal.day],['月柱',natal.month],['年柱',natal.year]];let sections='';for(const [label,p] of pillars){const r=relationTags(d,p);sections+=`<div class="column">${label}（${p.stem}${p.branch}）</div><div class="pillrow">${r.length?r.map(x=>`<span class="tag ${tagClass(x)}">${x}</span>`).join(''):'<span class="tag">主な地支関係なし</span>'}</div>`}
+ const weekday=['日','月','火','水','木','金','土'][d.getDay()];const tenchusatsu=natalTenchusatsuBranches().includes(k.branch);const tenchusatsuTag=tenchusatsu?'<div class="pillrow"><span class="tag bad">日運天中殺</span></div>':'';months[dateKey].push(`<article class="day"><div class="dayhead"><span>${d.getMonth()+1}/${d.getDate()}（${weekday}）</span><span>${k.stem}${k.branch}</span></div>${tenchusatsuTag}${sections}</article>`)}
+ for(const [m,items] of Object.entries(months))html+=`<div class="monthTitle">${m}</div>${items.join('')}`;
+ box.innerHTML=html;document.getElementById('summary').textContent=`${start.getFullYear()}年${start.getMonth()+1}月${start.getDate()}日から${count}日分を表示中`}
+document.getElementById('readBtn').addEventListener('click',read);document.getElementById('showBtn').addEventListener('click',render);
+const today=new Date();document.getElementById('startDate').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+</script></body></html>
